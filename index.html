@@ -7,54 +7,73 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* VOICE: aufgeräumt wie eine gut geführte Sammlerliste
-   IDEA: das Inventarbuch einer Spielesammlung – ein Register pro Status
-   PICTURE: die Tabellen selbst, oben die Warteliste als erstes Register
-   COLOUR and TYPE: Signalrot #e5432f als Kopfband, Blau als Stütze, Gelb #ffcc33 als Akzent; Rubik + Inter
-   LAYOUT: Kopfband mit Konten + Aktionen, Zahlenreihe, Suchleiste, dann ein Tabellen-Register pro Status */
-:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121315);--card:light-dark(#fff,#1c1d21);--ink:light-dark(#15161a,#ececea);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3e3de,#2c2e33);--soft:light-dark(#f1f1ed,#24262b);--red:#e5432f;--redD:light-dark(#e5432f,#a92f20);--blue:light-dark(#2d6be0,#7ea6ff);--yel:#ffcc33}
+/* VOICE: ruhige App, wie eine gut geführte Sammlerliste
+   IDEA: Inventarbuch mit Registern – die Seitenleiste ist das Register, rechts liegt eine Seite
+   PICTURE: die jeweilige Liste als Tabelle, groß und sofort benutzbar
+   COLOUR and TYPE: Signalrot #e5432f als Kopfleiste und Markierung, Gelb #ffcc33 als Akzent; Rubik + Inter
+   LAYOUT: links Seitenleiste (einklappbar, auf dem Handy darübergeschoben), rechts Kopfleiste + eine Ansicht */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121315);--card:light-dark(#fff,#1c1d21);--side:light-dark(#efeee9,#18191c);--ink:light-dark(#15161a,#ececea);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3e3de,#2c2e33);--soft:light-dark(#f1f1ed,#24262b);--hov:light-dark(#e4e3dd,#26282d);--red:#e5432f;--redD:light-dark(#e5432f,#a92f20);--blue:light-dark(#2d6be0,#7ea6ff);--yel:#ffcc33;--sw:276px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
-.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--redD);color:#fff}
-.head{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(34px,6vw,50px)}
-.top p{margin:4px 0 0;opacity:.9}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
 button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:6px}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .pri{background:var(--yel);color:#1a1300;border-color:transparent}
-.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
-.accts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
-.acc{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;text-decoration:none;white-space:nowrap}
-a.acc:hover{background:rgba(0,0,0,.3)}
-.acc b{font-weight:600}
-.status{font-size:13px;opacity:.85;margin-top:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stat{background:var(--card);padding:12px 16px}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+
+/* Seitenleiste */
+.side{position:fixed;inset:0 auto 0 0;width:var(--sw);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:20;transition:transform .22s ease}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;min-height:60px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--red);display:grid;place-items:center;flex:none}
+.brand b{font:700 19px Rubik}
+.brand .x{margin-left:auto}
+.nav{overflow-y:auto;padding:4px 10px 16px;flex:1}
+.nav h4{font:600 12px Inter;color:var(--mute);margin:18px 8px 6px}
+.nav a,.nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;border-radius:9px;border:0;background:none;color:var(--ink);font:500 15px Inter;text-decoration:none;text-align:left;justify-content:flex-start;cursor:pointer}
+.nav a:hover,.nav button:hover{background:var(--hov)}
+.nav a[aria-current=page]{background:var(--card);box-shadow:inset 3px 0 0 var(--red),0 1px 2px rgba(0,0,0,.06);font-weight:600}
+.nav .d{width:10px;height:10px;border-radius:3px;flex:none}
+.nav .c{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.nav svg{flex:none}
+.sfoot{padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.scrim{position:fixed;inset:0;background:rgba(10,10,12,.5);z-index:15;opacity:0;pointer-events:none;transition:opacity .2s}
+
+/* Hauptbereich */
+.main{margin-left:var(--sw);transition:margin .22s ease;min-height:100vh}
+body.closed .side{transform:translateX(-100%)}
+body.closed .main{margin-left:0}
+.bar{position:sticky;top:0;z-index:10;background:var(--redD);color:#fff;display:flex;align-items:center;gap:10px;padding:8px max(3vw,10px);min-height:60px}
+.ib{width:44px;height:44px;padding:0;border:0;background:transparent;color:inherit;border-radius:10px}
+.ib:hover{background:rgba(255,255,255,.16)}
+.side .ib:hover{background:var(--hov)}
+.bar .where{font:600 16px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .where span{opacity:.75;font-weight:500}
+.bar .sp{flex:1}
+.bar .add{background:var(--yel);color:#1a1300;border:0}
+body:not(.closed) .bar .open{display:none}
+[hidden]{display:none!important}
+.page{padding:clamp(22px,3.5vw,40px) max(4vw,16px) 60px;max-width:1240px}
+.ph{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.ph h1{font-size:clamp(30px,4.5vw,44px)}
+.ph p{margin:6px 0 0;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:26px}
+.stat{background:var(--card);padding:12px 16px;text-decoration:none;color:inherit}
+a.stat:hover{background:var(--soft)}
 .stat b{display:block;font:700 clamp(22px,3vw,30px) Rubik}
 .stat span{color:var(--mute);font-size:14px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 8px}
-input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .tools input{flex:2 1 220px;width:auto}.tools select{flex:1 1 150px;width:auto}
-details.reg{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-details.reg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
-details.reg:not([open])>summary{border-bottom:0}
-summary::-webkit-details-marker{display:none}
-summary h2{font-size:20px}
-summary .n{font:600 14px Inter;background:var(--soft);border-radius:999px;padding:2px 10px}
-summary .dot{width:12px;height:12px;border-radius:3px;flex:none}
-summary .sub{color:var(--mute);font-size:14px;margin-left:auto}
-summary::after{content:"▾";color:var(--mute);transition:transform .15s}
-details:not([open])>summary::after{transform:rotate(-90deg)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:24px}
+.bh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bh h2{font-size:20px}.bh .d{width:12px;height:12px;border-radius:3px}
+.bh a{margin-left:auto;color:var(--blue);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font:600 13px Inter;color:var(--mute);padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--soft)}
 td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td:first-child,th:first-child{padding-left:16px}td:last-child,th:last-child{padding-right:16px}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--soft)}
 td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -62,9 +81,8 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 .t:hover{text-decoration:underline}
 .plat{white-space:nowrap;color:var(--mute)}
 .note{color:var(--mute);font-size:14px;max-width:260px}
-td:first-child,th:first-child{padding-left:16px}td:last-child,th:last-child{padding-right:16px}
 .prog{display:flex;align-items:center;gap:8px;min-width:110px}
-.bar{flex:1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:50px}.bar i{display:block;height:100%;background:var(--red)}
+.bar2{flex:1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:50px}.bar2 i{display:block;height:100%;background:var(--red)}
 .prog span{font-variant-numeric:tabular-nums;font-size:14px;width:3.2em;text-align:right}
 td select{min-height:38px;padding:4px 8px;font-size:14px;width:auto}
 .act{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
@@ -73,65 +91,120 @@ td select{min-height:38px;padding:4px 8px;font-size:14px;width:auto}
 .qn{font:700 16px Rubik;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#1a1300;display:inline-grid;place-items:center}
 .emptyrow{padding:22px 16px;color:var(--mute)}
 .more{padding:12px 16px;border-top:1px solid var(--line)}
-.empty{margin-top:22px;padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.empty .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+
+/* Konto */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px}
+.card h2{font-size:20px}
+.pf{display:grid;gap:10px}
+.pf .r{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}
+.pf label{font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--ink);text-decoration:none;white-space:nowrap}
+a.chip{color:var(--blue)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.hint a{color:var(--blue)}
+
 dialog{border:0;border-radius:16px;padding:0;width:min(600px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(10,10,12,.55)}
 dialog form{padding:22px;display:grid;gap:12px}
 dialog h2{font-size:24px}
-dialog h3{font-size:17px;margin-top:6px}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chk{display:flex;align-items:center;gap:10px}.chk input{width:22px;min-height:22px}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px}
 .foot .del{margin-right:auto;color:#c0331f}
-.hint{font-size:14px;color:var(--mute);margin:0}
-.hint a{color:var(--blue)}
 ol.steps{margin:0;padding-left:1.3em;display:grid;gap:10px}
-ol.steps li::marker{font-weight:700}
-.pf{display:grid;gap:10px}
-.pf .r{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
-.pf small{grid-column:2;color:var(--mute);font-size:13px;margin-top:-6px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:30;max-width:92vw}
 #toast button{min-height:36px;background:var(--yel);color:#1a1300;border:0}
-@media(max-width:1050px){.prog .bar{display:none}.prog{min-width:0}.note{max-width:190px}td select{max-width:130px}}
-@media(max-width:600px){.two,.pf .r{grid-template-columns:1fr}.pf small{grid-column:1}}
+
+@media(max-width:1050px){.prog .bar2{display:none}.prog{min-width:0}.note{max-width:190px}td select{max-width:130px}}
+/* schmal: Seitenleiste schiebt sich über die Seite */
+@media(max-width:900px){
+ .main{margin-left:0}
+ .side{transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,.3)}
+ body.navopen .side{transform:none}
+ body.navopen .scrim{opacity:1;pointer-events:auto}
+ body:not(.closed) .bar .open{display:inline-flex}
+}
 @media(max-width:1020px){
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
- .stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}
+ .stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:calc(8em + 16px);text-align:start}
  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}
- .stack td:empty{display:none}.stack td.num{text-align:start}.act{justify-content:flex-start}.prog .bar{display:block}.note{max-width:none}td select{max-width:none}
- summary .sub{display:none}
+ .stack td:empty{display:none}.stack td.num{text-align:start}.act{justify-content:flex-start}
+ .prog .bar2{display:block}.note{max-width:none}td select{max-width:none}
 }
+@media(max-width:600px){.two,.pf .r{grid-template-columns:1fr}.bar .add span{display:none}}
+@media(prefers-reduced-motion:reduce){.side,.main,.scrim{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band top"><div class="wrap">
-  <div class="head">
-    <div><h1>Spielarchiv</h1><p>Was du hast, wo du stehst und was als Nächstes dran ist.</p></div>
-    <div class="btns">
-      <button class="pri" id="addBtn">+ Spiel hinzufügen</button>
-      <button class="ghost" id="steamBtn">Steam importieren</button>
-      <button class="ghost" id="bulkBtn">Liste einfügen</button>
-      <button class="ghost" id="ioBtn">Sichern / Laden</button>
-    </div>
+<aside class="side" id="side" aria-label="Menü">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 8h10a5 5 0 0 1 0 10c-1.6 0-2.4-1-3.2-2h-3.6c-.8 1-1.6 2-3.2 2A5 5 0 0 1 7 8zm0 3v1.5H5.5v1.5H7v1.5h1.5V14H10v-1.5H8.5V11H7zm9 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></span>
+    <b>Spielarchiv</b>
+    <button class="ib x" id="closeNav" aria-label="Menü schließen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h10"/></svg></button>
   </div>
-  <div class="accts" id="accts"></div>
-  <div class="status" id="sync">Lade deine Spiele…</div>
-</div></header>
+  <nav class="nav" id="nav"></nav>
+  <div class="sfoot" id="sync">Lade deine Spiele…</div>
+</aside>
+<div class="scrim" id="scrim"></div>
 
-<main class="band"><div class="wrap">
-  <div class="stats" id="stats"></div>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Spiel suchen…" aria-label="Spiel suchen">
-    <select id="pf" aria-label="Plattform"></select>
-    <select id="sort" aria-label="Sortierung">
-      <option value="last">Zuletzt gespielt</option><option value="title">Titel A–Z</option>
-      <option value="progress">Fortschritt</option><option value="hours">Spielzeit</option><option value="added">Neu hinzugefügt</option>
-    </select>
+<div class="main">
+  <header class="bar">
+    <button class="ib open" id="openNav" aria-label="Menü öffnen" aria-controls="side"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h10"/></svg></button>
+    <div class="where" id="where">Spielarchiv</div>
+    <div class="sp"></div>
+    <button class="add" id="addBtn" aria-label="Spiel hinzufügen">+ <span>Spiel hinzufügen</span></button>
+  </header>
+
+  <div class="page">
+    <div class="ph"><div><h1 id="h1">Übersicht</h1><p id="hsub"></p></div></div>
+    <div class="tools" id="tools" hidden>
+      <input id="q" type="search" placeholder="Spiel suchen…" aria-label="Spiel suchen">
+      <select id="pf" aria-label="Plattform"></select>
+      <select id="sort" aria-label="Sortierung">
+        <option value="last">Zuletzt gespielt</option><option value="title">Titel A–Z</option>
+        <option value="progress">Fortschritt</option><option value="hours">Spielzeit</option><option value="added">Neu hinzugefügt</option>
+      </select>
+    </div>
+    <div id="view"></div>
+
+    <section id="kontoV" hidden>
+      <div class="cards">
+        <form class="card" id="accF">
+          <h2>Deine Profile</h2>
+          <div class="chips" id="chips"></div>
+          <div class="pf">
+            <div class="r"><label for="aSteam">Steam</label><input id="aSteam" placeholder="SteamID64, Profilname oder Link"></div>
+            <div class="r"><label for="aNin">Nintendo</label><input id="aNin" placeholder="Freundescode SW-1234-5678-9012"></div>
+            <div class="r"><label for="aPsn">PlayStation</label><input id="aPsn" placeholder="Online-ID"></div>
+            <div class="r"><label for="aXbox">Xbox</label><input id="aXbox" placeholder="Gamertag"></div>
+            <div class="r"><label for="aEpic">Epic Games</label><input id="aEpic" placeholder="Anzeigename"></div>
+            <div class="r"><label for="aGog">GOG</label><input id="aGog" placeholder="Benutzername"></div>
+          </div>
+          <div class="foot"><button class="pri" type="submit">Profile speichern</button></div>
+        </form>
+        <div style="display:grid;gap:18px">
+          <div class="card">
+            <h2>Spiele importieren</h2>
+            <p class="hint">Steam liefert alle Spiele mit Spielzeit und „zuletzt gespielt“. Nintendo, PlayStation, Xbox und Epic bieten keine offene Schnittstelle – dort fügst du Titel als Liste ein.</p>
+            <div class="foot" style="justify-content:flex-start"><button class="pri" data-do="steam">Steam importieren</button><button data-do="bulk">Liste einfügen</button></div>
+          </div>
+          <div class="card">
+            <h2>Speicher &amp; Sicherung</h2>
+            <p class="hint" id="store"></p>
+            <textarea id="ioText" rows="5" spellcheck="false" style="font:13px ui-monospace,monospace" placeholder="Hier erscheint dein Archiv als Text – oder füge eine Sicherung ein."></textarea>
+            <div class="foot" style="justify-content:flex-start"><button id="ioMake">Sicherung erstellen</button><button id="ioCopy">Kopieren</button><button id="ioLoad">Sicherung laden</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
-  <div id="regs"></div>
-</div></main>
+</div>
 
 <dialog id="dlg"><form id="frm">
   <h2 id="dlgT">Spiel hinzufügen</h2>
@@ -155,21 +228,6 @@ ol.steps li::marker{font-weight:700}
     <button type="button" data-close>Abbrechen</button>
     <button class="pri" type="submit">Speichern</button>
   </div>
-</form></dialog>
-
-<dialog id="acc"><form id="accF">
-  <h2>Deine Konten</h2>
-  <p class="hint">Trag deine Profile ein. Sie erscheinen oben als Links. Steam kann deine Spiele danach importieren; Nintendo, PlayStation, Xbox und Epic bieten keine offene Schnittstelle – dort trägst du Spiele über „Liste einfügen“ ein.</p>
-  <div class="pf">
-    <div class="r"><label for="aSteam">Steam</label><input id="aSteam" placeholder="SteamID64 oder Profilname"></div>
-    <small>Steht in der Adresse deines Profils: steamcommunity.com/profiles/<b>7656…</b> oder /id/<b>name</b></small>
-    <div class="r"><label for="aNin">Nintendo</label><input id="aNin" placeholder="Freundescode SW-1234-5678-9012"></div>
-    <div class="r"><label for="aPsn">PlayStation</label><input id="aPsn" placeholder="Online-ID"></div>
-    <div class="r"><label for="aXbox">Xbox</label><input id="aXbox" placeholder="Gamertag"></div>
-    <div class="r"><label for="aEpic">Epic Games</label><input id="aEpic" placeholder="Anzeigename"></div>
-    <div class="r"><label for="aGog">GOG</label><input id="aGog" placeholder="Benutzername"></div>
-  </div>
-  <div class="foot"><button type="button" data-close>Abbrechen</button><button class="pri" type="submit">Speichern</button></div>
 </form></dialog>
 
 <dialog id="steam"><form id="steamF">
@@ -199,13 +257,6 @@ ol.steps li::marker{font-weight:700}
   <div class="foot"><button type="button" data-close>Abbrechen</button><button class="pri" type="submit">Einfügen</button></div>
 </form></dialog>
 
-<dialog id="io"><form id="ioF">
-  <h2>Sichern / Laden</h2>
-  <p class="hint">Dein ganzes Archiv als Text. Kopiere ihn als Sicherung – oder füge eine Sicherung ein und lade sie (gleiche Spiele werden überschrieben).</p>
-  <textarea id="ioText" rows="9" spellcheck="false" style="font:13px ui-monospace,monospace"></textarea>
-  <div class="foot"><button type="button" id="ioCopy">Kopieren</button><button type="button" id="ioLoad">Einfügen &amp; laden</button><button type="button" data-close class="pri">Fertig</button></div>
-</form></dialog>
-
 <datalist id="plats"></datalist>
 <div id="toast" role="status"><span id="toastT"></span><button id="undo">Rückgängig</button></div>
 
@@ -214,12 +265,14 @@ ol.steps li::marker{font-weight:700}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={playing:'Am Spielen',paused:'Pausiert',backlog:'Ungespielt',done:'Durchgespielt',dropped:'Abgebrochen'};
-const REG=[
-  {k:'playing',h:'Am Spielen',c:'#1f9d55',sub:'Läuft gerade'},
-  {k:'paused',h:'Pausiert – wo du aufgehört hast',c:'#2d6be0',sub:'Zum Wiedereinsteigen'},
-  {k:'backlog',h:'Noch nicht gespielt',c:'#8a8f98',sub:'Dein Stapel'},
-  {k:'done',h:'Durchgespielt',c:'#e0a800',sub:'Geschafft'},
-  {k:'dropped',h:'Abgebrochen',c:'#c0331f',sub:'Vielleicht irgendwann'}];
+const LISTS=[
+  {v:'warteliste',k:'queue',h:'Warteliste',c:'#ffcc33',sub:'Was du als Nächstes spielen willst – in deiner Reihenfolge.'},
+  {v:'am-spielen',k:'playing',h:'Am Spielen',c:'#1f9d55',sub:'Läuft gerade.'},
+  {v:'pausiert',k:'paused',h:'Pausiert',c:'#2d6be0',sub:'Wo du aufgehört hast – zum Wiedereinsteigen.'},
+  {v:'ungespielt',k:'backlog',h:'Noch nicht gespielt',c:'#8a8f98',sub:'Dein Stapel ungespielter Spiele.'},
+  {v:'durchgespielt',k:'done',h:'Durchgespielt',c:'#e0a800',sub:'Geschafft.'},
+  {v:'abgebrochen',k:'dropped',h:'Abgebrochen',c:'#c0331f',sub:'Vielleicht irgendwann wieder.'},
+  {v:'alle',k:'all',h:'Alle Spiele',c:'var(--ink)',sub:'Deine ganze Sammlung.'}];
 const PLATS=['Steam','Nintendo Switch','Nintendo Switch 2','PlayStation 5','PlayStation 4','Xbox','Epic Games','GOG','Game Boy / 3DS','Handy'];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
@@ -228,15 +281,17 @@ const daysAgo=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return
 const ago=s=>{const n=daysAgo(s);if(n==null)return'';if(n<=0)return'heute';if(n===1)return'gestern';if(n<60)return'vor '+n+' Tagen';if(n<730)return'vor '+Math.round(n/30)+' Mon.';return'vor '+Math.round(n/365)+' J.'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hrs=h=>h?h.toLocaleString('de-DE',{maximumFractionDigits:1})+' Std.':'';
+const wide=()=>matchMedia('(min-width:901px)').matches;
 
-let games=[],col=null,mode='local',editing=null,prof={},showAll={};
+let games=[],col=null,mode='local',editing=null,prof={},showAll=false,view='uebersicht';
 $('fStatus').innerHTML=$('bStatus').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('bStatus').value='backlog';
 
 /* ---------- Speicher ---------- */
 const LS='spielarchiv-v1',LSP='spielarchiv-konten';
 const lsLoad=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(games));localStorage.setItem(LSP,JSON.stringify(prof))}catch(e){}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lsSave=()=>{lsSet(LS,games);lsSet(LSP,prof)};
 let wq=Promise.resolve(),pending=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function write(fn){pending++;wq=wq.then(async()=>{try{await fn()}catch(e){if(e&&(e.code==='resource_exhausted'||e.code==='unavailable')){await sleep(2500);try{await fn()}catch(e2){flash('Speichern fehlgeschlagen.')}}else flash(e&&e.code==='quota_exceeded'?'Speicher voll – bitte Spiele löschen.':'Speichern fehlgeschlagen.')}pending--;if(pending>20&&pending%25===0)$('sync').textContent='Speichere… noch '+pending;if(!pending)syncNote()});}
@@ -246,104 +301,154 @@ function saveProf(){if(mode==='db'){const p={...prof};write(()=>col.doc('~konten
 function upsert(g,quiet){const i=games.findIndex(x=>x.id===g.id);if(i<0)games.push(g);else games[i]=g;persist(g);if(!quiet)render()}
 function clean(d,id){return{id,title:String(d.title||'Ohne Titel').slice(0,200),platform:String(d.platform||'Sonstige').slice(0,60),status:ST[d.status]?d.status:'backlog',progress:Math.max(0,Math.min(100,+d.progress||0)),hours:Math.max(0,Math.round((+d.hours||0)*10)/10),last:/^\d{4}-\d\d-\d\d$/.test(d.last||'')?d.last:'',note:String(d.note||'').slice(0,2000),rating:Math.max(0,Math.min(5,+d.rating||0)),queue:d.queue==null||d.queue===''?null:+d.queue,added:+d.added||Date.now(),appid:d.appid?String(d.appid).replace(/\D/g,'').slice(0,12):''}}
 const cleanProf=p=>{const o={};for(const k of ['steam','nin','psn','xbox','epic','gog'])o[k]=String((p||{})[k]||'').trim().slice(0,80);return o};
-function syncNote(){$('sync').textContent=mode==='db'?'Gespeichert in deinem Konto · auf allen Geräten gleich.':'Gespeichert in diesem Browser – mach ab und zu eine Sicherung.'}
+function syncNote(){const t=mode==='db'?'Gespeichert in deinem Konto · auf allen Geräten gleich.':'Gespeichert in diesem Browser.';$('sync').textContent=t;$('store').textContent=t+(mode==='db'?' Eine Sicherung als Text schadet trotzdem nicht.':' Wenn du Browserdaten löschst, ist die Liste weg – erstelle ab und zu eine Sicherung und heb den Text auf.')}
 
 async function boot(){
-  games=lsLoad(LS,[]).map(g=>clean(g,g.id||uid()));prof=cleanProf(lsLoad(LSP,{}));render();
+  games=lsLoad(LS,[]).map(g=>clean(g,g.id||uid()));prof=cleanProf(lsLoad(LSP,{}));route();syncNote();
   let db=null,me=null;
   try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');me=u?await u.id():null}}catch(e){}
-  if(!db||!me){syncNote();return}
+  if(!db||!me)return;
   col=db.collection('data/users/'+me);
   const t=setTimeout(()=>{$('sync').textContent='Archiv noch nicht erreichbar – Daten evtl. nicht aktuell.'},10000);
   col.onSnapshot(s=>{
     if(!s.metadata.fromCache)clearTimeout(t);
-    mode='db';
+    const first=mode!=='db';mode='db';
     const p=s.docs.find(d=>d.id==='~konten');prof=cleanProf(p?p.data():{});
     games=s.docs.filter(d=>d.id!=='~konten').map(d=>clean(d.data()||{},d.id));
-    if(!pending)syncNote();render();
+    if(!pending)syncNote();render();if(first&&view==='konto')fillAcc();
   },e=>{clearTimeout(t);mode='local';games=lsLoad(LS,[]).map(g=>clean(g,g.id||uid()));syncNote();render()});
 }
 
+/* ---------- Navigation ---------- */
+const ico={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',steam:'<circle cx="12" cy="12" r="8"/><path d="M8 13l4 2 4-6"/>',list:'<path d="M5 7h14M5 12h14M5 17h9"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>',save:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'};
+const svg=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ico[k]}</svg>`;
+function count(k){return k==='queue'?games.filter(g=>g.queue!=null).length:k==='all'?games.length:games.filter(g=>g.status===k).length}
+function navHtml(){
+  const a=(v,label,icon)=>`<a href="#${v}"${view===v?' aria-current="page"':''}>${icon}${label}</a>`;
+  return a('uebersicht','Übersicht',svg('home'))
+   +'<h4>Listen</h4>'+LISTS.map(l=>`<a href="#${l.v}"${view===l.v?' aria-current="page"':''}><span class="d" style="background:${l.c}"></span>${l.h}<span class="c">${count(l.k)}</span></a>`).join('')
+   +'<h4>Hinzufügen</h4>'+`<button data-do="add">${svg('plus')}Spiel hinzufügen</button><button data-do="bulk">${svg('list')}Liste einfügen</button><button data-do="steam">${svg('steam')}Steam importieren</button>`
+   +'<h4>Konto</h4>'+a('konto','Konto &amp; Profile',svg('user'))+`<button data-do="backup">${svg('save')}Sichern / Laden</button>`;
+}
+function setNav(open){
+  if(wide()){document.body.classList.toggle('closed',!open);lsSet('sa-nav',open)}
+  else document.body.classList.toggle('navopen',open);
+}
+if(lsLoad('sa-nav',true)===false)document.body.classList.add('closed');
+$('openNav').onclick=()=>setNav(true);
+$('closeNav').onclick=()=>setNav(false);
+$('scrim').onclick=()=>setNav(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('navopen'))setNav(false)});
+$('nav').addEventListener('click',e=>{if(e.target.closest('a,button')&&!wide())setNav(false)});
+const VIEWS=['uebersicht','konto',...LISTS.map(l=>l.v)];
+function route(){const h=location.hash.slice(1);const nv=VIEWS.includes(h)?h:'uebersicht';if(nv!==view)showAll=false;view=nv;render();if(view==='konto')fillAcc();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
 /* ---------- Anzeige ---------- */
 const queueList=()=>games.filter(g=>g.queue!=null).sort((a,b)=>a.queue-b.queue);
-function accLinks(){
-  const L=[];const p=prof;
-  if(p.steam)L.push(['Steam',p.steam,/^\d{17}$/.test(p.steam)?'https://steamcommunity.com/profiles/'+p.steam:'https://steamcommunity.com/id/'+encodeURIComponent(p.steam)]);
-  if(p.nin)L.push(['Nintendo',p.nin,'']);
-  if(p.psn)L.push(['PlayStation',p.psn,'https://psnprofiles.com/'+encodeURIComponent(p.psn)]);
-  if(p.xbox)L.push(['Xbox',p.xbox,'https://account.xbox.com/de-de/profile?gamertag='+encodeURIComponent(p.xbox)]);
-  if(p.epic)L.push(['Epic',p.epic,'']);
-  if(p.gog)L.push(['GOG',p.gog,'https://www.gog.com/u/'+encodeURIComponent(p.gog)]);
-  return L.map(([n,v,u])=>u?`<a class="acc" href="${esc(u)}" target="_blank" rel="noopener"><b>${n}</b> ${esc(v)}</a>`:`<span class="acc"><b>${n}</b> ${esc(v)}</span>`).join('')
-   +`<button class="ghost" id="accBtn" style="min-height:36px">${L.length?'Konten bearbeiten':'+ Konten verknüpfen'}</button>`;
-}
 const statusSel=g=>`<select data-st="${esc(g.id)}" aria-label="Status von ${esc(g.title)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${g.status===k?' selected':''}>${v}</option>`).join('')}</select>`;
-const prog=g=>`<div class="prog"><div class="bar"><i style="width:${g.progress}%"></i></div><span>${g.progress} %</span></div>`;
-const title=g=>`<button class="t" data-edit="${esc(g.id)}">${esc(g.title)}</button>`;
-const qBtn=g=>`<button data-q="${esc(g.id)}" class="${g.queue!=null?'on':''}" title="Warteliste">${g.queue!=null?'★ Warteliste':'+ Warteliste'}</button>`;
+const prog=g=>`<div class="prog"><div class="bar2"><i style="width:${g.progress}%"></i></div><span>${g.progress} %</span></div>`;
+const title=g=>`<button class="t" data-edit="${esc(g.id)}">${esc(g.title)}</button>${g.rating?` <span title="${g.rating} von 5">${'★'.repeat(g.rating)}</span>`:''}`;
+const qBtn=g=>`<button data-q="${esc(g.id)}" class="${g.queue!=null?'on':''}">${g.queue!=null?'★ Warteliste':'+ Warteliste'}</button>`;
+const by={last:(a,b)=>(b.last||'').localeCompare(a.last||'')||a.title.localeCompare(b.title,'de'),title:(a,b)=>a.title.localeCompare(b.title,'de'),progress:(a,b)=>b.progress-a.progress,hours:(a,b)=>b.hours-a.hours,added:(a,b)=>b.added-a.added};
 
-function reg(key,head,color,sub,n,thead,rows,emptyTxt){
-  const open=lsLoad('sa-open-'+key,true);
-  return `<details class="reg" data-reg="${key}"${open?' open':''}><summary><span class="dot" style="background:${color}"></span><h2>${head}</h2><span class="n">${n}</span><span class="sub">${sub}</span></summary>
-  ${rows?`<div class="scroll"><table class="stack"><thead><tr>${thead}</tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="emptyrow">${emptyTxt}</div>`}</details>`;
+function queueTable(q,shown){
+  if(!shown.length)return`<div class="emptyrow">${q.length?'Keine Treffer.':'Noch nichts auf der Warteliste. Tippe bei einem Spiel auf „+ Warteliste“.'}</div>`;
+  return`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Titel</th><th>Plattform</th><th>Status</th><th class="num">Spielzeit</th><th></th></tr></thead><tbody>`+
+  shown.map(g=>{const i=q.indexOf(g);return`<tr><td><span class="qn">${i+1}</span></td><td>${title(g)}</td><td class="plat">${esc(g.platform)}</td><td>${ST[g.status]}</td><td class="num">${hrs(g.hours)}</td>
+  <td><div class="act"><button data-mv="${esc(g.id)}" data-d="-1" aria-label="Nach oben"${i?'':' disabled'}>↑</button><button data-mv="${esc(g.id)}" data-d="1" aria-label="Nach unten"${i<q.length-1?'':' disabled'}>↓</button><button class="pri" data-start="${esc(g.id)}">Starten</button><button data-q="${esc(g.id)}" aria-label="Von der Warteliste nehmen">✕</button></div></td></tr>`}).join('')+'</tbody></table></div>';
 }
-function render(){
-  $('accts').innerHTML=accLinks();
-  const c=k=>games.filter(g=>g.status===k).length;
-  const tot=games.reduce((s,g)=>s+g.hours,0);
-  $('stats').innerHTML=[[games.length,'Spiele gesamt'],[c('playing'),'Am Spielen'],[c('paused'),'Pausiert'],[c('backlog'),'Noch nicht gespielt'],[c('done'),'Durchgespielt'],[Math.round(tot).toLocaleString('de-DE'),'Stunden gespielt']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+function gameTable(list,noteHead,emptyTxt){
+  if(!list.length)return`<div class="emptyrow">${emptyTxt}</div>`;
+  return`<div class="scroll"><table class="stack"><thead><tr><th>Titel</th><th>Plattform</th><th>Fortschritt</th><th class="num">Spielzeit</th><th class="num">Zuletzt</th><th>${noteHead}</th><th>Status</th><th></th></tr></thead><tbody>`+
+  list.map(g=>`<tr><td>${title(g)}</td><td class="plat">${esc(g.platform)}</td><td>${prog(g)}</td><td class="num">${hrs(g.hours)}</td><td class="num" title="${fmtD(g.last)}">${g.last?ago(g.last):''}</td><td class="note">${esc(g.note)}</td><td>${statusSel(g)}</td><td><div class="act">${qBtn(g)}</div></td></tr>`).join('')+'</tbody></table></div>';
+}
+const box=(l,inner,link)=>`<section class="box"><div class="bh"><span class="d" style="background:${l.c}"></span><h2>${l.h}</h2>${link?`<a href="#${l.v}">Alle ${count(l.k)} anzeigen →</a>`:''}</div>${inner}</section>`;
 
+function render(){
+  $('nav').innerHTML=navHtml();
   const used=[...new Set(games.map(g=>g.platform))].sort();
   $('plats').innerHTML=[...new Set([...PLATS,...used])].map(p=>`<option value="${esc(p)}">`).join('');
   const pv=$('pf').value;
   $('pf').innerHTML='<option value="">Alle Plattformen</option>'+used.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
   $('pf').value=used.includes(pv)?pv:'';
 
-  if(!games.length){$('regs').innerHTML=`<div class="empty">Dein Archiv ist noch leer.<br>Verknüpfe dein Steam-Konto, füge eine Liste ein oder trag dein erstes Spiel ein.<br><br><button id="demo">Beispielspiele anzeigen</button></div>`;return}
+  const L=LISTS.find(l=>l.v===view);
+  const name=view==='uebersicht'?'Übersicht':view==='konto'?'Konto & Profile':L.h;
+  $('h1').textContent=name;$('where').innerHTML='Spielarchiv <span>· '+esc(name)+'</span>';
+  document.title=name+' · Spielarchiv';
+  $('kontoV').hidden=view!=='konto';$('tools').hidden=!L||!games.length;
+  if(view==='konto'){$('hsub').textContent='Verknüpfe deine Plattform-Profile, importiere Spiele und sichere dein Archiv.';$('view').innerHTML='';renderChips();return}
 
+  if(!games.length){$('hsub').textContent='';$('view').innerHTML=`<div class="empty">Dein Archiv ist noch leer.<div class="row"><button class="pri" data-do="add">+ Spiel hinzufügen</button><button data-do="steam">Steam importieren</button><button data-do="bulk">Liste einfügen</button><button id="demo">Beispielspiele anzeigen</button></div></div>`;return}
+
+  if(view==='uebersicht'){
+    const c=k=>count(k),tot=games.reduce((s,g)=>s+g.hours,0);
+    $('hsub').textContent='Dein Stand auf einen Blick.';
+    const lv=v=>LISTS.find(l=>l.v===v);
+    const q=queueList(),pl=games.filter(g=>g.status==='playing').sort(by.last),pz=games.filter(g=>g.status==='paused').sort(by.last);
+    $('view').innerHTML=`<div class="stats">${[[c('all'),'Spiele gesamt','alle'],[c('playing'),'Am Spielen','am-spielen'],[c('paused'),'Pausiert','pausiert'],[c('backlog'),'Noch nicht gespielt','ungespielt'],[c('done'),'Durchgespielt','durchgespielt'],[Math.round(tot).toLocaleString('de-DE'),'Stunden gespielt','alle']].map(([n,l,v])=>`<a class="stat" href="#${v}"><b>${n}</b><span>${l}</span></a>`).join('')}</div>`
+      +box(lv('warteliste'),queueTable(q,q.slice(0,5)),q.length>5)
+      +box(lv('am-spielen'),gameTable(pl.slice(0,5),'Notiz','Gerade spielst du nichts.'),pl.length>5)
+      +box(lv('pausiert'),gameTable(pz.slice(0,5),'Wo du aufgehört hast','Keine pausierten Spiele.'),pz.length>5);
+    return;
+  }
+  $('hsub').textContent=L.sub;
   const s=$('q').value.trim().toLowerCase(),pf=$('pf').value,so=$('sort').value;
   const ok=g=>(!pf||g.platform===pf)&&(!s||(g.title+' '+g.note).toLowerCase().includes(s));
-  const by={last:(a,b)=>(b.last||'').localeCompare(a.last||'')||a.title.localeCompare(b.title,'de'),title:(a,b)=>a.title.localeCompare(b.title,'de'),progress:(a,b)=>b.progress-a.progress,hours:(a,b)=>b.hours-a.hours,added:(a,b)=>b.added-a.added};
-
-  const q=queueList(),qf=q.filter(ok);
-  let html=reg('queue','Warteliste – als Nächstes',var_y(),'In deiner Reihenfolge',q.length,
-    '<th>#</th><th>Titel</th><th>Plattform</th><th>Status</th><th class="num">Spielzeit</th><th></th>',
-    qf.map(g=>{const i=q.indexOf(g);return `<tr><td><span class="qn">${i+1}</span></td><td>${title(g)}</td><td class="plat">${esc(g.platform)}</td><td>${ST[g.status]}</td><td class="num">${hrs(g.hours)}</td>
-      <td><div class="act"><button data-mv="${esc(g.id)}" data-d="-1" aria-label="Nach oben"${i?'':' disabled'}>↑</button><button data-mv="${esc(g.id)}" data-d="1" aria-label="Nach unten"${i<q.length-1?'':' disabled'}>↓</button><button class="pri" data-start="${esc(g.id)}">Starten</button><button data-q="${esc(g.id)}" aria-label="Von Warteliste nehmen">✕</button></div></td></tr>`}).join(''),
-    'Noch nichts auf der Warteliste. Tippe bei einem Spiel auf „☆ Warteliste“.');
-
-  for(const r of REG){
-    const all=games.filter(g=>g.status===r.k),list=all.filter(ok).sort(by[so]);
-    const lim=showAll[r.k]?list.length:100,shown=list.slice(0,lim);
-    const paused=r.k==='paused';
-    const head=`<th>Titel</th><th>Plattform</th><th>Fortschritt</th><th class="num">Spielzeit</th><th class="num">Zuletzt</th><th>${paused?'Wo du aufgehört hast':'Notiz'}</th><th>Status</th><th></th>`;
-    const rows=shown.map(g=>`<tr><td>${title(g)}${g.rating?` <span title="${g.rating} von 5">${'★'.repeat(g.rating)}</span>`:''}</td><td class="plat">${esc(g.platform)}</td><td>${prog(g)}</td><td class="num">${hrs(g.hours)}</td><td class="num" title="${fmtD(g.last)}">${g.last?ago(g.last):''}</td><td class="note">${esc(g.note)}</td><td>${statusSel(g)}</td><td><div class="act">${qBtn(g)}</div></td></tr>`).join('');
-    html+=reg(r.k,r.h,r.c,r.sub,all.length,head,rows,all.length?'Keine Treffer für Suche/Filter.':'Hier ist noch nichts.')
-      .replace(/<\/details>$/,list.length>lim?`<div class="more"><button data-all="${r.k}">Alle ${list.length} anzeigen</button></div></details>`:'</details>');
-  }
-  $('regs').innerHTML=html;
+  if(L.k==='queue'){const q=queueList();$('view').innerHTML=`<section class="box">${queueTable(q,q.filter(ok))}</section>`;return}
+  const all=L.k==='all'?games:games.filter(g=>g.status===L.k),list=all.filter(ok).sort(by[so]);
+  const lim=showAll?list.length:150;
+  $('view').innerHTML=`<section class="box">${gameTable(list.slice(0,lim),L.k==='paused'?'Wo du aufgehört hast':'Notiz',all.length?'Keine Treffer für Suche/Filter.':'Hier ist noch nichts.')}${list.length>lim?`<div class="more"><button data-more>Alle ${list.length} anzeigen</button></div>`:''}</section>`;
 }
-function var_y(){return'#ffcc33'}
+
+/* ---------- Konto ---------- */
+const AF={steam:'aSteam',nin:'aNin',psn:'aPsn',xbox:'aXbox',epic:'aEpic',gog:'aGog'};
+function fillAcc(){for(const k in AF)$(AF[k]).value=prof[k]||''}
+function renderChips(){
+  const p=prof,L=[];
+  if(p.steam)L.push(['Steam',p.steam,/^\d{17}$/.test(p.steam)?'https://steamcommunity.com/profiles/'+p.steam:'https://steamcommunity.com/id/'+encodeURIComponent(p.steam)]);
+  if(p.nin)L.push(['Nintendo',p.nin,'']);
+  if(p.psn)L.push(['PlayStation',p.psn,'https://psnprofiles.com/'+encodeURIComponent(p.psn)]);
+  if(p.xbox)L.push(['Xbox',p.xbox,'https://account.xbox.com/de-de/profile?gamertag='+encodeURIComponent(p.xbox)]);
+  if(p.epic)L.push(['Epic',p.epic,'']);
+  if(p.gog)L.push(['GOG',p.gog,'https://www.gog.com/u/'+encodeURIComponent(p.gog)]);
+  $('chips').innerHTML=L.length?L.map(([n,v,u])=>u?`<a class="chip" href="${esc(u)}" target="_blank" rel="noopener"><b>${n}</b> ${esc(v)} ↗</a>`:`<span class="chip"><b>${n}</b> ${esc(v)}</span>`).join(''):'<p class="hint">Noch keine Profile verknüpft.</p>';
+}
+$('accF').onsubmit=e=>{e.preventDefault();const p={};for(const k in AF)p[k]=$(AF[k]).value;
+  let st=p.steam.trim();const m=st.match(/steamcommunity\.com\/(profiles|id)\/([^/?#\s]+)/);if(m)st=decodeURIComponent(m[2]);p.steam=st;
+  prof=cleanProf(p);saveProf();fillAcc();renderChips();flash('Profile gespeichert.')};
+$('ioMake').onclick=()=>{$('ioText').value=JSON.stringify({spiele:games,konten:prof});flash('Sicherung erstellt – jetzt kopieren und gut aufheben.')};
+$('ioCopy').onclick=async()=>{if(!$('ioText').value)$('ioText').value=JSON.stringify({spiele:games,konten:prof});try{await navigator.clipboard.writeText($('ioText').value);flash('Kopiert.')}catch(e){$('ioText').select();flash('Bitte markierten Text selbst kopieren.')}};
+$('ioLoad').onclick=()=>{let d;try{d=JSON.parse($('ioText').value)}catch(e){flash('Füge zuerst eine gültige Sicherung ins Textfeld ein.');return}
+  const arr=Array.isArray(d)?d:d&&Array.isArray(d.spiele)?d.spiele:null;
+  if(!arr){flash('Das ist keine gültige Sicherung.');return}
+  arr.slice(0,3000).forEach(x=>{if(x&&typeof x==='object'){const id=/^[\w.~:@+-]{1,60}$/.test(x.id||'')&&x.id!=='~konten'?x.id:uid();upsert(clean(x,id),true)}});
+  if(d.konten){prof=cleanProf(d.konten);saveProf();fillAcc()}
+  render();flash(arr.length+' Spiele geladen.')};
 
 /* ---------- Aktionen ---------- */
 let toastT,undoFn=null;
 function flash(msg,undo){$('toastT').textContent=msg;undoFn=undo||null;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').style.display='none'},6000)}
 $('undo').onclick=()=>{if(undoFn)undoFn();$('toast').style.display='none'};
-
 function setQueue(g,on){g.queue=on?(Math.max(0,...queueList().map(x=>x.queue))+1):null;upsert(g)}
 function move(id,d){const q=queueList();const i=q.findIndex(g=>g.id===id),j=i+d;if(j<0||j>=q.length)return;const a=q[i],b=q[j];[a.queue,b.queue]=[b.queue,a.queue];if(a.queue===b.queue)b.queue+=d;persist(a);persist(b);render()}
 const find=id=>games.find(g=>g.id===id);
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
   if(t.hasAttribute('data-close'))t.closest('dialog').close();
-  else if(t.dataset.edit)openEdit(find(t.dataset.edit));
-  else if(t.dataset.q){const g=find(t.dataset.q);setQueue(g,g.queue==null);flash(g.queue!=null?'„'+g.title+'“ auf die Warteliste gesetzt.':'Von der Warteliste genommen.')}
-  else if(t.dataset.mv)move(t.dataset.mv,+t.dataset.d);
-  else if(t.dataset.start){const g=find(t.dataset.start);const prev={...g};g.status='playing';g.queue=null;g.last=today();upsert(g);flash('Viel Spaß mit „'+g.title+'“!',()=>upsert(prev))}
-  else if(t.dataset.all){showAll[t.dataset.all]=true;render()}
+  else if(d.do==='add')openEdit(null);
+  else if(d.do==='bulk'){$('bText').value='';$('bulk').showModal();$('bText').focus()}
+  else if(d.do==='steam')openSteam();
+  else if(d.do==='backup'){location.hash='konto';setTimeout(()=>$('ioText').scrollIntoView({block:'center'}),50)}
+  else if(d.edit)openEdit(find(d.edit));
+  else if(d.q){const g=find(d.q);setQueue(g,g.queue==null);flash(g.queue!=null?'„'+g.title+'“ auf die Warteliste gesetzt.':'Von der Warteliste genommen.')}
+  else if(d.mv)move(d.mv,+d.d);
+  else if(d.start){const g=find(d.start);const prev={...g};g.status='playing';g.queue=null;g.last=today();upsert(g);flash('Viel Spaß mit „'+g.title+'“!',()=>upsert(prev))}
+  else if('more' in d){showAll=true;render()}
   else if(t.id==='demo')demo();
-  else if(t.id==='accBtn')openAcc();
 });
 document.addEventListener('change',e=>{
   const s=e.target.closest('select[data-st]');if(!s)return;
@@ -352,16 +457,17 @@ document.addEventListener('change',e=>{
   if(g.status==='playing'&&!g.last)g.last=today();
   upsert(g);flash('„'+g.title+'“ → '+ST[g.status],()=>upsert(prev));
 });
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.reg){try{localStorage.setItem('sa-open-'+d.dataset.reg,JSON.stringify(d.open))}catch(x){}}},true);
+['q','pf','sort'].forEach(id=>$(id).addEventListener('input',render));
 
 function openEdit(g){
   editing=g||null;
   $('dlgT').textContent=g?'Spiel bearbeiten':'Spiel hinzufügen';
   $('delBtn').style.display=g?'':'none';
-  $('fTitle').value=g?.title||'';$('fPlat').value=g?.platform||'';$('fStatus').value=g?.status||'backlog';
+  const L=LISTS.find(l=>l.v===view);
+  $('fTitle').value=g?.title||'';$('fPlat').value=g?.platform||'';$('fStatus').value=g?.status||(L&&ST[L.k]?L.k:'backlog');
   $('fProg').value=g?.progress||0;$('fProgV').textContent=(g?.progress||0)+' %';
   $('fHours').value=g?.hours||'';$('fLast').value=g?.last||'';$('fNote').value=g?.note||'';
-  $('fRate').value=g?.rating||0;$('fQueue').checked=g?g.queue!=null:false;
+  $('fRate').value=g?.rating||0;$('fQueue').checked=g?g.queue!=null:view==='warteliste';
   $('dlg').showModal();$('fTitle').focus();
 }
 $('fProg').oninput=()=>{$('fProgV').textContent=$('fProg').value+' %'};
@@ -377,13 +483,6 @@ $('frm').onsubmit=e=>{
 };
 $('delBtn').onclick=()=>{const g=editing;if(!g)return;games=games.filter(x=>x.id!==g.id);remove(g.id);$('dlg').close();render();flash('„'+g.title+'“ gelöscht.',()=>upsert(g))};
 
-/* Konten */
-const AF={steam:'aSteam',nin:'aNin',psn:'aPsn',xbox:'aXbox',epic:'aEpic',gog:'aGog'};
-function openAcc(){for(const k in AF)$(AF[k]).value=prof[k]||'';$('acc').showModal()}
-$('accF').onsubmit=e=>{e.preventDefault();const p={};for(const k in AF)p[k]=$(AF[k]).value;
-  let st=p.steam.trim();const m=st.match(/steamcommunity\.com\/(profiles|id)\/([^/?#\s]+)/);if(m)st=decodeURIComponent(m[2]);p.steam=st;
-  prof=cleanProf(p);saveProf();$('acc').close();render();flash('Konten gespeichert.')};
-
 /* Steam-Import */
 function steamLink(){
   const id=$('sId').value.trim(),key=$('sKey').value.trim(),ok=/^\d{17}$/.test(id)&&/^[A-Fa-f0-9]{32}$/.test(key),a=$('sLink');
@@ -392,7 +491,7 @@ function steamLink(){
 }
 $('sId').oninput=$('sKey').oninput=steamLink;
 $('sLink').onclick=e=>{if($('sLink').getAttribute('aria-disabled')==='true'){e.preventDefault();flash('Bitte erst SteamID64 (17 Ziffern) und API-Schlüssel (32 Zeichen) eintragen.')}};
-$('steamBtn').onclick=()=>{$('sId').value=/^\d{17}$/.test(prof.steam||'')?prof.steam:'';$('sKey').value='';$('sText').value='';steamLink();$('steam').showModal()};
+function openSteam(){$('sId').value=/^\d{17}$/.test(prof.steam||'')?prof.steam:'';$('sKey').value='';$('sText').value='';steamLink();$('steam').showModal()}
 function parseSteam(txt){
   txt=txt.trim();
   try{const j=JSON.parse(txt);const arr=(j.response&&j.response.games)||j.games;if(Array.isArray(arr))return arr.map(x=>({appid:x.appid,title:x.name,hours:(+x.playtime_forever||0)/60,last:x.rtime_last_played?ymd(new Date(x.rtime_last_played*1000)):''}));if(j.response&&!j.response.games)throw new Error('privat')}catch(e){if(e.message==='privat')throw e}
@@ -416,25 +515,12 @@ $('steamF').onsubmit=e=>{e.preventDefault();
 };
 
 /* Liste einfügen */
-$('bulkBtn').onclick=()=>{$('bText').value='';$('bulk').showModal();$('bText').focus()};
 $('bulkF').onsubmit=e=>{e.preventDefault();
   const have=new Set(games.map(g=>(g.title+'|'+g.platform).toLowerCase()));
   const plat=$('bPlat').value.trim(),st=$('bStatus').value;let n=0;
   for(const line of $('bText').value.split('\n')){const t=line.trim();const k=(t+'|'+plat).toLowerCase();if(!t||have.has(k))continue;have.add(k);upsert(clean({title:t,platform:plat,status:st,progress:st==='done'?100:0,added:Date.now()+n},uid()),true);n++}
   $('bulk').close();render();flash(n+(n===1?' Spiel':' Spiele')+' hinzugefügt.');
 };
-
-/* Sichern / Laden */
-$('ioBtn').onclick=()=>{$('ioText').value=JSON.stringify({spiele:games,konten:prof});$('io').showModal()};
-$('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ioText').value);flash('Kopiert.')}catch(e){$('ioText').select();flash('Bitte markierten Text selbst kopieren.')}};
-$('ioLoad').onclick=()=>{let d;try{d=JSON.parse($('ioText').value)}catch(e){flash('Das ist kein gültiges Archiv.');return}
-  const arr=Array.isArray(d)?d:d&&Array.isArray(d.spiele)?d.spiele:null;
-  if(!arr){flash('Das ist kein gültiges Archiv.');return}
-  arr.slice(0,3000).forEach(x=>{if(x&&typeof x==='object'){const id=/^[\w.~:@+-]{1,60}$/.test(x.id||'')&&x.id!=='~konten'?x.id:uid();upsert(clean(x,id),true)}});
-  if(d.konten){prof=cleanProf(d.konten);saveProf()}
-  $('io').close();render();flash(arr.length+' Einträge geladen.')};
-
-['q','pf','sort'].forEach(id=>$(id).addEventListener('input',render));
 
 function demo(){
   const back=n=>{const x=new Date();x.setDate(x.getDate()-n);return ymd(x)};
