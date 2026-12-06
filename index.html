@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spielarchiv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: lässig, wie ein gut sortiertes Regal im eigenen Zimmer
+   IDEA: ein Spieleregal mit Modulen/Hüllen – die Warteliste ist die vorderste Reihe
+   PICTURE: "Als Nächstes"-Reihe aus Cover-Modulen im roten Kopfband
+   COLOUR and TYPE: Signalrot #e5432f als Band, Blau #2d6be0 als Stütze, Gelb #ffcc33 als Akzent; Rubik + Inter
+   LAYOUT: Titel + Aktionen, darunter die Warteliste-Reihe; dann Zahlen, "Wo du aufgehört hast", Bibliothek */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121315);--card:light-dark(#fff,#1c1d21);--ink:light-dark(#15161a,#ececea);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3e3de,#2c2e33);--red:#e5432f;--redD:light-dark(#e5432f,#a92f20);--blue:light-dark(#2d6be0,#6b9bff);--yel:#ffcc33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--redD);color:#fff}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:4px 0 0;opacity:.9}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--yel);color:#1a1300;border-color:transparent}
+.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 12px;gap:12px}
+.qhead h2{font-size:22px}.qhead span{opacity:.85;font-size:14px}
+.shelf{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 18px 12px;scroll-padding-left:12px}
+.cart{flex:none;width:200px;scroll-snap-align:start;background:#fff;color:#15161a;border-radius:14px;padding:10px;box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 30px rgba(0,0,0,.25);position:relative}
+.cart .no{position:absolute;top:-10px;left:-10px;width:34px;height:34px;border-radius:50%;background:var(--yel);font:700 16px Rubik;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.cart h3{font-size:16px;margin:10px 0 2px;overflow-wrap:anywhere}
+.cart small{color:#5d6068}
+.cart .row{display:flex;gap:6px;margin-top:10px}
+.cart .row button{flex:1;min-height:40px;padding:0 6px;font-size:14px;background:#f1f1ee;border-color:#e3e3de;color:#15161a}
+.cart .row .go{background:var(--red);color:#fff;border-color:transparent}
+.cover{aspect-ratio:4/3;border-radius:9px;display:grid;place-items:center;font:700 34px Rubik;color:#fff;position:relative;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.cover::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.22))}
+.cover::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:rgba(255,255,255,.45)}
+.emptyq{border:2px dashed rgba(255,255,255,.5);border-radius:14px;padding:28px;text-align:center;width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stat{background:var(--card);padding:14px 16px}
+.stat b{display:block;font:700 clamp(24px,3vw,32px) Rubik}
+.stat span{color:var(--mute);font-size:14px}
+.sec{margin-top:36px}.sec h2{font-size:24px;margin-bottom:12px}
+.paused{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.pz{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;display:block;width:100%;min-height:auto;font-weight:400}
+.pz h3{font-size:17px}.pz q{display:block;margin:6px 0;font-style:italic}.pz small{color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{flex:none;border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.tools input{flex:2 1 220px;width:auto}.tools select{flex:1 1 150px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:start}
+.g .cover{font-size:24px;aspect-ratio:3/4}
+.g h3{font-size:17px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;font-size:13px}
+.chip{padding:2px 8px;border-radius:999px;background:light-dark(#efefeb,#2a2c31);white-space:nowrap}
+.st-playing{background:#d8f3e2;color:#0d5b2e}.st-paused{background:#dde8ff;color:#173f94}.st-done{background:#fff0c2;color:#6b4d00}.st-backlog{background:light-dark(#efefeb,#2a2c31)}.st-dropped{background:#f6dcd8;color:#7c1f12}
+.bar{height:8px;border-radius:9px;background:light-dark(#ececE7,#2a2c31);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.g p{margin:6px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.g .act{grid-column:1/-1;display:flex;gap:8px}.g .act button{flex:1;font-size:14px}
+.on{background:var(--yel)!important;color:#1a1300!important;border-color:transparent!important}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,10,12,.55)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:24px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:10px}.chk input{width:22px;min-height:22px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px}
+.foot .del{margin-right:auto;color:#c0331f}
+.hint{font-size:13px;color:var(--mute);margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9}
+#toast button{min-height:36px;background:var(--yel);color:#1a1300;border:0}
+.status{font-size:13px;opacity:.85}
+@media(max-width:600px){.cart{width:170px}.two{grid-template-columns:1fr}.g{grid-template-columns:64px 1fr}}
+@media(prefers-reduced-motion:no-preference){.cart{transition:transform .2s}.cart:hover{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div><h1>Spielarchiv</h1><p>Alles, was du hast, wo du stehst und was als Nächstes dran ist.</p></div>
+    <div class="btns">
+      <button class="pri" id="addBtn">+ Spiel hinzufügen</button>
+      <button class="ghost" id="bulkBtn">Liste einfügen</button>
+      <button class="ghost" id="ioBtn">Sichern / Laden</button>
+    </div>
+  </div>
+  <div class="qhead"><h2>Als Nächstes spielen</h2><span id="qcount"></span></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="status" id="sync">Lade deine Spiele…</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="stats" id="stats"></div>
+  <section class="sec" id="pausedSec"><h2>Wo du aufgehört hast</h2><div class="paused" id="paused"></div></section>
+  <section class="sec">
+    <h2>Bibliothek</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Spiel suchen…" aria-label="Spiel suchen">
+      <select id="pf" aria-label="Plattform"></select>
+      <select id="sort" aria-label="Sortierung">
+        <option value="last">Zuletzt gespielt</option><option value="title">Titel A–Z</option>
+        <option value="progress">Fortschritt</option><option value="hours">Spielzeit</option><option value="added">Neu hinzugefügt</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div></main>
+
+<dialog id="dlg"><form id="frm">
+  <h2 id="dlgT">Spiel hinzufügen</h2>
+  <label>Titel<input id="fTitle" required autocomplete="off"></label>
+  <div class="two">
+    <label>Plattform<input id="fPlat" list="plats" required placeholder="z. B. Steam"></label>
+    <label>Status<select id="fStatus"></select></label>
+  </div>
+  <label>Fortschritt: <span id="fProgV">0 %</span><input id="fProg" type="range" min="0" max="100" step="5" value="0"></label>
+  <div class="two">
+    <label>Spielzeit (Std.)<input id="fHours" type="number" min="0" step="0.5" inputmode="decimal"></label>
+    <label>Zuletzt gespielt<input id="fLast" type="date"></label>
+  </div>
+  <label>Wo hast du aufgehört? / Notizen<textarea id="fNote" rows="3" placeholder="z. B. Kapitel 4, vor dem Boss im Wasserschloss. Doppelsprung noch nicht gefunden."></textarea></label>
+  <div class="two">
+    <label>Bewertung<select id="fRate"><option value="0">–</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label>
+    <label class="chk" style="align-self:end"><input id="fQueue" type="checkbox"> Auf die Warteliste</label>
+  </div>
+  <div class="foot">
+    <button type="button" class="del" id="delBtn">Löschen</button>
+    <button type="button" id="cancel">Abbrechen</button>
+    <button class="pri" type="submit">Speichern</button>
+  </div>
+</form></dialog>
+
+<dialog id="bulk"><form id="bulkF">
+  <h2>Mehrere Spiele einfügen</h2>
+  <p class="hint">Ein Titel pro Zeile. Tipp: In der Steam-Bibliothek oder im Nintendo-eShop-Konto die Namen abschreiben oder kopieren und hier einfügen.</p>
+  <textarea id="bText" rows="8" placeholder="Hollow Knight&#10;Stardew Valley&#10;Celeste"></textarea>
+  <div class="two">
+    <label>Plattform<input id="bPlat" list="plats" value="Steam" required></label>
+    <label>Status<select id="bStatus"></select></label>
+  </div>
+  <div class="foot"><button type="button" id="bCancel">Abbrechen</button><button class="pri" type="submit">Einfügen</button></div>
+</form></dialog>
+
+<dialog id="io"><form id="ioF">
+  <h2>Sichern / Laden</h2>
+  <p class="hint">Hier steht dein ganzes Archiv als Text. Kopiere ihn als Sicherung – oder füge eine Sicherung ein und lade sie (gleiche Spiele werden überschrieben).</p>
+  <textarea id="ioText" rows="9" spellcheck="false" style="font:13px ui-monospace,monospace"></textarea>
+  <div class="foot"><button type="button" id="ioCopy">Kopieren</button><button type="button" id="ioLoad">Einfügen &amp; laden</button><button type="button" id="ioClose" class="pri">Fertig</button></div>
+</form></dialog>
+
+<datalist id="plats"></datalist>
+<div id="toast" role="status"><span id="toastT"></span><button id="undo">Rückgängig</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={playing:'Am Spielen',paused:'Pausiert',backlog:'Ungespielt',done:'Durchgespielt',dropped:'Abgebrochen'};
+const PLATS=['Steam','Nintendo Switch','Nintendo Switch 2','PlayStation 5','PlayStation 4','Xbox','Epic Games','GOG','Game Boy / 3DS','Handy'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const daysAgo=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(new Date().toDateString())-new Date(y,m-1,d))/864e5)};
+const ago=s=>{const n=daysAgo(s);if(n==null)return'';if(n<=0)return'heute';if(n===1)return'gestern';if(n<60)return'vor '+n+' Tagen';if(n<730)return'vor '+Math.round(n/30)+' Monaten';return'vor '+Math.round(n/365)+' Jahren'};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const cover=g=>{const h=hue(g.title||'?');const ini=(g.title||'?').split(/\s+/).filter(w=>/\w/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();return `<div class="cover" style="background:linear-gradient(150deg,hsl(${h} 70% 52%),hsl(${(h+40)%360} 65% 32%))">${esc(ini)}</div>`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let games=[],tab='all',col=null,mode='local',editing=null;
+$('fStatus').innerHTML=$('bStatus').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('bStatus').value='backlog';
+
+/* ---------- Speicher ---------- */
+const LS='spielarchiv-v1';
+const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(games))}catch(e){}};
+const chains={};
+function persist(g){
+  if(mode==='db'){const {id,...body}=g;chains[id]=(chains[id]||Promise.resolve()).then(()=>col.doc(id).set(JSON.parse(JSON.stringify(body)))).catch(e=>flash(e&&e.code==='quota_exceeded'?'Speicher voll – bitte Spiele löschen.':'Speichern fehlgeschlagen.'))}
+  else lsSave();
+}
+function remove(id){
+  if(mode==='db')chains[id]=(chains[id]||Promise.resolve()).then(()=>col.doc(id).delete()).catch(()=>flash('Löschen fehlgeschlagen.'));
+  else lsSave();
+}
+function upsert(g){const i=games.findIndex(x=>x.id===g.id);if(i<0)games.push(g);else games[i]=g;persist(g);render()}
+function clean(d,id){return{id,title:String(d.title||'Ohne Titel').slice(0,200),platform:String(d.platform||'Sonstige').slice(0,60),status:ST[d.status]?d.status:'backlog',progress:Math.max(0,Math.min(100,+d.progress||0)),hours:Math.max(0,+d.hours||0),last:/^\d{4}-\d\d-\d\d$/.test(d.last||'')?d.last:'',note:String(d.note||'').slice(0,2000),rating:Math.max(0,Math.min(5,+d.rating||0)),queue:d.queue==null||d.queue===''?null:+d.queue,added:+d.added||Date.now()}}
+
+async function boot(){
+  games=lsLoad().map(g=>clean(g,g.id||uid()));render();
+  let db=null,me=null;
+  try{if(window.claude&&claude.use){db=await claude.use('db');const u=await claude.use('user');me=u?await u.id():null}}catch(e){}
+  if(!db||!me){$('sync').textContent='Gespeichert in diesem Browser.';return}
+  col=db.collection('data/users/'+me);
+  const t=setTimeout(()=>{$('sync').textContent='Archiv noch nicht erreichbar – Daten evtl. nicht aktuell.'},10000);
+  col.onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(t)}
+    mode='db';
+    games=s.docs.map(d=>clean(d.data()||{},d.id));
+    $('sync').textContent='Gespeichert in deinem Konto · auf allen Geräten gleich.';
+    render();
+  },e=>{clearTimeout(t);mode='local';$('sync').textContent='Online-Speicher nicht verfügbar – speichere in diesem Browser.';games=lsLoad().map(g=>clean(g,g.id||uid()));render()});
+}
+
+/* ---------- Anzeige ---------- */
+function queueList(){return games.filter(g=>g.queue!=null).sort((a,b)=>a.queue-b.queue)}
+function render(){
+  const q=queueList();
+  $('qcount').textContent=q.length?q.length+(q.length===1?' Spiel':' Spiele')+' in der Warteliste':'';
+  $('shelf').innerHTML=q.length?q.map((g,i)=>`<div class="cart"><span class="no">${i+1}</span>${cover(g)}<h3>${esc(g.title)}</h3><small>${esc(g.platform)} · ${ST[g.status]}</small>
+    <div class="row"><button data-mv="${esc(g.id)}" data-d="-1" aria-label="Nach vorne" ${i?'':'disabled'}>‹</button><button class="go" data-start="${esc(g.id)}">Starten</button><button data-mv="${esc(g.id)}" data-d="1" aria-label="Nach hinten" ${i<q.length-1?'':'disabled'}>›</button></div></div>`).join('')
+    :`<div class="emptyq">Noch nichts auf der Warteliste. Tippe bei einem Spiel auf „Warteliste“, um es hier einzureihen.</div>`;
+
+  const c=k=>games.filter(g=>g.status===k).length;
+  const hrs=games.reduce((s,g)=>s+g.hours,0);
+  $('stats').innerHTML=[[games.length,'Spiele gesamt'],[c('playing'),'Am Spielen'],[c('paused'),'Pausiert'],[c('backlog'),'Noch nicht gespielt'],[c('done'),'Durchgespielt'],[Math.round(hrs).toLocaleString('de-DE'),'Stunden gespielt']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+
+  const pz=games.filter(g=>g.status==='paused'||(g.status==='playing'&&daysAgo(g.last)>21)).sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+  $('pausedSec').hidden=!pz.length;
+  $('paused').innerHTML=pz.map(g=>`<button class="pz" data-edit="${esc(g.id)}"><h3>${esc(g.title)}</h3><q>${esc(g.note||'Keine Notiz – tippe hier und schreib auf, wo du stehst.')}</q><small>${esc(g.platform)} · ${g.progress} %${g.last?' · zuletzt '+ago(g.last):''}</small></button>`).join('');
+
+  const tabs=[['all','Alle',games.length],...Object.entries(ST).map(([k,v])=>[k,v,c(k)])];
+  $('tabs').innerHTML=tabs.map(([k,v,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${v} (${n})</button>`).join('');
+
+  const plats=[...new Set([...PLATS,...games.map(g=>g.platform)])];
+  $('plats').innerHTML=plats.map(p=>`<option value="${esc(p)}">`).join('');
+  const pv=$('pf').value,used=[...new Set(games.map(g=>g.platform))].sort();
+  $('pf').innerHTML='<option value="">Alle Plattformen</option>'+used.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  $('pf').value=used.includes(pv)?pv:'';
+
+  const s=$('q').value.trim().toLowerCase(),pf=$('pf').value,so=$('sort').value;
+  let list=games.filter(g=>(tab==='all'||g.status===tab)&&(!pf||g.platform===pf)&&(!s||(g.title+' '+g.note).toLowerCase().includes(s)));
+  const by={last:(a,b)=>(b.last||'').localeCompare(a.last||'')||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title,'de'),progress:(a,b)=>b.progress-a.progress,hours:(a,b)=>b.hours-a.hours,added:(a,b)=>b.added-a.added};
+  list.sort(by[so]);
+  $('grid').innerHTML=list.length?list.map(g=>`<article class="g">${cover(g)}<div>
+    <h3>${esc(g.title)}</h3>
+    <div class="meta"><span class="chip">${esc(g.platform)}</span><span class="chip st-${g.status}">${ST[g.status]}</span>${g.rating?`<span class="chip">${'★'.repeat(g.rating)}</span>`:''}</div>
+    <div class="bar" title="${g.progress} %"><i style="width:${g.progress}%"></i></div>
+    <p>${g.progress} %${g.hours?' · '+g.hours.toLocaleString('de-DE')+' Std.':''}${g.last?' · '+fmtD(g.last):''}</p>
+    ${g.note?`<p>${esc(g.note)}</p>`:''}</div>
+    <div class="act"><button data-q="${esc(g.id)}" class="${g.queue!=null?'on':''}">${g.queue!=null?'In Warteliste':'Warteliste'}</button><button data-edit="${esc(g.id)}">Bearbeiten</button></div></article>`).join('')
+    :`<div class="empty" style="grid-column:1/-1">${games.length?'Keine Spiele für diese Auswahl.':'Dein Archiv ist noch leer. Füge dein erstes Spiel hinzu – oder füge gleich eine ganze Liste ein.<br><br><button id="demo">Beispielspiele anzeigen</button>'}</div>`;
+}
+
+/* ---------- Aktionen ---------- */
+let toastT,undoFn=null;
+function flash(msg,undo){$('toastT').textContent=msg;undoFn=undo||null;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').style.display='none'},6000)}
+$('undo').onclick=()=>{if(undoFn)undoFn();$('toast').style.display='none'};
+
+function setQueue(g,on){g.queue=on?(Math.max(0,...queueList().map(x=>x.queue))+1):null;upsert(g)}
+function move(id,d){const q=queueList();const i=q.findIndex(g=>g.id===id),j=i+d;if(j<0||j>=q.length)return;const a=q[i],b=q[j];[a.queue,b.queue]=[b.queue,a.queue];if(a.queue===b.queue)b.queue+=d;persist(a);persist(b);render()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const find=id=>games.find(g=>g.id===id);
+  if(t.dataset.tab){tab=t.dataset.tab;render()}
+  else if(t.dataset.edit)openEdit(find(t.dataset.edit));
+  else if(t.dataset.q){const g=find(t.dataset.q);setQueue(g,g.queue==null);flash(g.queue!=null?'„'+g.title+'“ auf die Warteliste gesetzt.':'Von der Warteliste genommen.')}
+  else if(t.dataset.mv)move(t.dataset.mv,+t.dataset.d);
+  else if(t.dataset.start){const g=find(t.dataset.start);const prev={...g};g.status='playing';g.queue=null;g.last=today();upsert(g);flash('Viel Spaß mit „'+g.title+'“!',()=>upsert(prev))}
+  else if(t.id==='demo')demo();
+});
+
+function openEdit(g){
+  editing=g||null;
+  $('dlgT').textContent=g?'Spiel bearbeiten':'Spiel hinzufügen';
+  $('delBtn').style.display=g?'':'none';
+  $('fTitle').value=g?.title||'';$('fPlat').value=g?.platform||'';$('fStatus').value=g?.status||'backlog';
+  $('fProg').value=g?.progress||0;$('fProgV').textContent=(g?.progress||0)+' %';
+  $('fHours').value=g?.hours||'';$('fLast').value=g?.last||'';$('fNote').value=g?.note||'';
+  $('fRate').value=g?.rating||0;$('fQueue').checked=g?g.queue!=null:false;
+  $('dlg').showModal();$('fTitle').focus();
+}
+$('fProg').oninput=()=>{$('fProgV').textContent=$('fProg').value+' %'};
+$('fStatus').onchange=()=>{if($('fStatus').value==='done'){$('fProg').value=100;$('fProgV').textContent='100 %'}};
+$('addBtn').onclick=()=>openEdit(null);
+$('cancel').onclick=()=>$('dlg').close();
+$('frm').onsubmit=e=>{
+  e.preventDefault();
+  const base=editing?{...editing}:{id:uid(),added:Date.now(),queue:null};
+  const g=clean({...base,title:$('fTitle').value.trim(),platform:$('fPlat').value.trim(),status:$('fStatus').value,progress:$('fProg').value,hours:$('fHours').value,last:$('fLast').value,note:$('fNote').value.trim(),rating:$('fRate').value},base.id);
+  g.queue=base.queue;
+  const wantQ=$('fQueue').checked;
+  $('dlg').close();
+  if(wantQ&&g.queue==null)setQueue(g,true);else if(!wantQ&&g.queue!=null)setQueue(g,false);else upsert(g);
+};
+$('delBtn').onclick=()=>{const g=editing;if(!g)return;games=games.filter(x=>x.id!==g.id);remove(g.id);$('dlg').close();render();flash('„'+g.title+'“ gelöscht.',()=>upsert(g))};
+
+$('bulkBtn').onclick=()=>{$('bText').value='';$('bulk').showModal();$('bText').focus()};
+$('bCancel').onclick=()=>$('bulk').close();
+$('bulkF').onsubmit=e=>{e.preventDefault();
+  const have=new Set(games.map(g=>(g.title+'|'+g.platform).toLowerCase()));
+  const plat=$('bPlat').value.trim(),st=$('bStatus').value;let n=0;
+  for(const line of $('bText').value.split('\n')){const t=line.trim();if(!t||have.has((t+'|'+plat).toLowerCase()))continue;have.add((t+'|'+plat).toLowerCase());upsert(clean({title:t,platform:plat,status:st,progress:st==='done'?100:0,added:Date.now()+n},uid()));n++}
+  $('bulk').close();flash(n+(n===1?' Spiel':' Spiele')+' hinzugefügt.');
+};
+
+$('ioBtn').onclick=()=>{$('ioText').value=JSON.stringify(games,null,1);$('io').showModal()};
+$('ioClose').onclick=()=>$('io').close();
+$('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ioText').value);flash('Kopiert.')}catch(e){$('ioText').select();flash('Bitte markierten Text selbst kopieren.')}};
+$('ioLoad').onclick=()=>{let arr;try{arr=JSON.parse($('ioText').value)}catch(e){flash('Das ist kein gültiges Archiv.');return}
+  if(!Array.isArray(arr)){flash('Das ist kein gültiges Archiv.');return}
+  arr.slice(0,3000).forEach(d=>{if(d&&typeof d==='object'){const id=/^[\w.~:@+-]{1,60}$/.test(d.id||'')?d.id:uid();upsert(clean(d,id))}});
+  $('io').close();flash(arr.length+' Einträge geladen.')};
+
+['q','pf','sort'].forEach(id=>$(id).addEventListener('input',render));
+
+function demo(){
+  const d=today(),back=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  [{title:'Hollow Knight',platform:'Steam',status:'paused',progress:55,hours:31,last:back(140),note:'Bank in der Stadt der Tränen. Nächstes Ziel: Königin-Gärten, Mantis-Krallen habe ich.',rating:5},
+   {title:'The Legend of Zelda: Tears of the Kingdom',platform:'Nintendo Switch',status:'playing',progress:40,hours:62,last:back(3),note:'Zwei Tempel fertig, gerade im Gerudo-Gebiet.'},
+   {title:'Stardew Valley',platform:'Steam',status:'done',progress:100,hours:120,last:back(400),rating:4},
+   {title:'Celeste',platform:'Steam',status:'backlog',queue:2},
+   {title:'Metroid Dread',platform:'Nintendo Switch',status:'backlog',queue:1},
+   {title:'Disco Elysium',platform:'Steam',status:'dropped',progress:20,hours:9,last:back(700),note:'Tag 2 – war mir zu textlastig, später nochmal?'},
+   {title:'Pikmin 4',platform:'Nintendo Switch',status:'paused',progress:70,hours:24,last:back(60),note:'Höhle „Gefrierschrank“ halb geschafft.',queue:3}
+  ].forEach((g,i)=>upsert(clean({...g,added:Date.now()+i},uid())));
+  flash('Beispiele hinzugefügt – du kannst sie jederzeit löschen.');
+}
+
+boot();
+}
+</script>
+</body>
+</html>
